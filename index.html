@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Our Love Journey - Happy Birthday</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans Myanmar & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome for crisp icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="antialiased selection:bg-rose-500 selection:text-white">
+
+  <!-- Ambient Background Glows -->
+  <div class="ambient-bg">
+    <div class="bokeh w-72 h-72 bg-rose-600 top-[-40px] left-[-40px]"></div>
+    <div class="bokeh w-96 h-96 bg-purple-700 bottom-[-80px] right-[-60px]" style="animation-delay: -5s;"></div>
+    <div class="bokeh w-64 h-64 bg-amber-500 top-[40%] left-[55%]" style="animation-delay: -9s;"></div>
+  </div>
+
+  <!-- Confetti Overlay Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- ========================================================= -->
+  <!-- STAGE 0: FULLSCREEN INTRO VIDEO (100vw x 100dvh PC/Mobile)-->
+  <!-- ========================================================= -->
+  <section id="stageIntroVideo" class="fixed inset-0 z-50 w-screen h-[100dvh] bg-[#07030e] overflow-hidden select-none flex items-center justify-center">
+    <!-- Pre-loaded Video Player -->
+    <video id="introVideoPlayer" class="w-full h-full object-cover" playsinline preload="auto"></video>
+
+    <!-- Fallback Animated Memory Film -->
+    <canvas id="introFilmCanvas" class="hidden w-full h-full block"></canvas>
+
+    <!-- Subtle Cinematic Vignette Overlay -->
+    <div class="pointer-events-none absolute inset-0 bg-black/50"></div>
+
+    <!-- Top Floating Controls Bar (No Upload Button) -->
+    <div class="absolute top-4 inset-x-4 sm:top-6 sm:inset-x-8 z-20 flex items-center justify-between gap-2">
+      <div class="glass-card px-3.5 py-1.5 rounded-full flex items-center gap-2 border-rose-400/30">
+        <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+        <span class="text-[11px] sm:text-xs font-semibold text-rose-100 tracking-wide">
+          ပထမဆုံး အတူတွေ့ခဲ့တဲ့ အမှတ်တရ Video 🎬
+        </span>
+      </div>
+
+      <!-- Mute / Unmute Toggle -->
+      <button id="introSoundBtn" onclick="toggleIntroSound()"
+        class="glass-card w-9 h-9 sm:w-10 sm:h-10 rounded-full text-rose-200 hover:bg-white/15 transition flex items-center justify-center">
+        <i id="introSoundIcon" class="fa-solid fa-volume-xmark text-sm"></i>
+      </button>
+    </div>
+
+    <!-- Center Tap-to-Play Overlay -->
+    <div id="introStartOverlay" onclick="startIntroPlayback()"
+      class="absolute inset-0 z-10 bg-black/45 backdrop-blur-[3px] flex flex-col items-center justify-center p-6 text-center cursor-pointer transition-opacity duration-500">
+      <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-rose-500 flex items-center justify-center shadow-2xl shadow-rose-500/50 btn-glow mb-4">
+        <i class="fa-solid fa-play text-2xl sm:text-3xl text-white ml-1"></i>
+      </div>
+      <h2 id="introOverlayTitle" class="text-xl sm:text-3xl font-bold text-white drop-shadow">
+        ပထမဆုံး စတင်တွေ့ဆုံခဲ့တဲ့ နေ့လေး... 💕
+      </h2>
+      <p class="text-xs sm:text-sm text-rose-200/90 mt-2 max-w-md">
+        မျက်နှာပြင်ကို နှိပ်ပြီး အမှတ်တရ Video လေးကို အသံနဲ့အတူ ကြည့်ရှုလိုက်ပါ
+      </p>
+    </div>
+
+    <!-- Bottom Progress Bar & Floating "Continue ->" Button -->
+    <div class="absolute bottom-5 inset-x-4 sm:bottom-8 sm:inset-x-8 z-20 flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-3">
+        <span id="introTimeLabel" class="text-[11px] sm:text-xs text-rose-200/85 font-medium bg-black/40 px-2.5 py-1 rounded-full">
+          Our First Memory • 00:00
+        </span>
+
+        <button onclick="finishIntroVideo()"
+          class="px-5 py-2.5 sm:px-6 sm:py-3 rounded-full bg-rose-500 hover:bg-rose-400 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-xl shadow-rose-500/40 flex items-center gap-2 transition">
+          <span>ဆက်သွားမယ် (Continue)</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+
+      <!-- Thin Glowing Progress Bar -->
+      <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden backdrop-blur">
+        <div id="introProgressBar" class="h-full w-0 bg-rose-500 transition-all duration-150"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Top Utility Bar (Music Toggle & Customize Button) -->
+  <header class="relative z-30 max-w-4xl mx-auto px-4 pt-4 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-300">
+        <i class="fa-solid fa-heart text-sm animate-pulse"></i>
+      </span>
+      <div>
+        <p class="text-xs uppercase tracking-widest text-rose-300/80 font-semibold">Memory Quest</p>
+        <h1 id="headerTitle" class="text-sm sm:text-base font-bold text-white leading-tight">Happy Birthday, My Love ❤️</h1>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Music Toggle -->
+      <button id="musicToggleBtn" onclick="toggleMusic()" title="Background Music"
+        class="glass-card px-3 py-2 rounded-full text-xs sm:text-sm font-medium text-rose-200 hover:bg-white/10 transition flex items-center gap-1.5">
+        <i id="musicIcon" class="fa-solid fa-volume-xmark text-rose-400"></i>
+        <span id="musicLabel" class="hidden sm:inline">Music Off</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Real-Time Relationship Counter Banner -->
+  <section id="timerSection" class="relative z-20 max-w-4xl mx-auto px-4 mt-4 hidden">
+    <div class="glass-card rounded-2xl p-3.5 sm:p-4 text-center border-rose-400/20">
+      <p class="text-xs sm:text-sm text-rose-200/90 mb-2 font-medium">
+        <i class="fa-regular fa-clock text-rose-400 mr-1"></i>
+        စတင်ချစ်သူဖြစ်ခဲ့တဲ့ ရက်ကနေ အခုချိန်ထိ အတူရှိခဲ့သော အချိန်များ
+      </p>
+      <div class="grid grid-cols-5 gap-1.5 sm:gap-3 max-w-xl mx-auto">
+        <div class="bg-white/5 rounded-xl py-2 px-1 border border-white/10">
+          <div id="tYears" class="text-lg sm:text-2xl font-bold text-amber-300">0</div>
+          <div class="text-[10px] sm:text-xs text-rose-200/75">နှစ် (Yrs)</div>
+        </div>
+        <div class="bg-white/5 rounded-xl py-2 px-1 border border-white/10">
+          <div id="tDays" class="text-lg sm:text-2xl font-bold text-rose-300">0</div>
+          <div class="text-[10px] sm:text-xs text-rose-200/75">ရက် (Days)</div>
+        </div>
+        <div class="bg-white/5 rounded-xl py-2 px-1 border border-white/10">
+          <div id="tHours" class="text-lg sm:text-2xl font-bold text-white">00</div>
+          <div class="text-[10px] sm:text-xs text-rose-200/75">နာရီ (Hrs)</div>
+        </div>
+        <div class="bg-white/5 rounded-xl py-2 px-1 border border-white/10">
+          <div id="tMinutes" class="text-lg sm:text-2xl font-bold text-white">00</div>
+          <div class="text-[10px] sm:text-xs text-rose-200/75">မိနစ် (Min)</div>
+        </div>
+        <div class="bg-white/5 rounded-xl py-2 px-1 border border-white/10">
+          <div id="tSeconds" class="text-lg sm:text-2xl font-bold text-rose-400">00</div>
+          <div class="text-[10px] sm:text-xs text-rose-200/75">စက္ကန့် (Sec)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="relative z-20 max-w-4xl mx-auto px-4 py-6 pb-16">
+
+    <!-- ========================================================= -->
+    <!-- STAGE 1: SECRET PASSCODE LOCK SCREEN                      -->
+    <!-- ========================================================= -->
+    <section id="stageLock" class="max-w-md mx-auto mt-4 sm:mt-8">
+      <div id="lockCard" class="glass-card rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-rose-500 flex items-center justify-center shadow-lg shadow-rose-500/30">
+          <i class="fa-solid fa-lock text-2xl text-white"></i>
+        </div>
+
+        <h2 class="text-xl sm:text-2xl font-bold text-white mb-1">လျှို့ဝှက် Passcode ထည့်ပါ</h2>
+        <p class="text-xs sm:text-sm text-rose-200/80 mb-5 leading-relaxed">
+          နှစ်ယောက်တည်းသာ သိတဲ့ အမှတ်တရ ရက်စွဲ (ဂဏန်း ၄ လုံး) ကို ရိုက်ထည့်ပြီး အမှတ်တရ ခရီးစဉ်လေးကို ဖွင့်လှစ်လိုက်ပါ 💕
+        </p>
+
+        <!-- PIN Display Dots -->
+        <div class="flex justify-center gap-3 mb-3">
+          <div class="pin-dot w-11 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-xl font-bold text-amber-300"></div>
+          <div class="pin-dot w-11 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-xl font-bold text-amber-300"></div>
+          <div class="pin-dot w-11 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-xl font-bold text-amber-300"></div>
+          <div class="pin-dot w-11 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-xl font-bold text-amber-300"></div>
+        </div>
+
+        <!-- Hint & Error Message -->
+        <p id="lockHintText" class="text-xs text-amber-300/90 mb-4">
+          <i class="fa-solid fa-lightbulb mr-1"></i> Hint: <span id="hintDisplay">1402 (ချစ်သူဖြစ်တဲ့နေ့ / Demo)</span>
+        </p>
+        <p id="lockErrorMsg" class="text-xs text-rose-400 font-medium h-4 mb-2 opacity-0 transition-opacity">
+          Passcode မှားနေပါတယ် ချစ်လေးရေ... ပြန်စမ်းကြည့်ပါဦး 🥺
+        </p>
+
+        <!-- Touch Keypad -->
+        <div class="grid grid-cols-3 gap-2.5 max-w-[260px] mx-auto mb-5">
+          <button onclick="pressKey('1')" class="key-btn py-3 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-lg font-semibold transition">1</button>
+          <button onclick="pressKey('2')" class="key-btn py-3 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-lg font-semibold transition">2</button>
+          <button onclick="pressKey('3')" class="key-btn py-3 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-lg font-semibold transition">3</button>
+          <button onclick="pressKey('4')" class="key-btn py-3 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-lg font-semibold transition">4</button>
+          <button onclick="pressKey('5')" class="key-btn py-3 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-lg font-semibold transition">5</button>
+          <button onclick="pressKey('6')" class="key-btn py-3 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-lg font-semibold transition">6</button>
+          <button onclick="pressKey('7')" class="key-btn py-3 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-lg font-semibold transition">7</button>
+          <button onclick="pressKey('8')" class="key-btn py-3 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-lg font-semibold transition">8</button>
+          <button onclick="pressKey('9')" class="key-btn py-3 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-lg font-semibold transition">9</button>
+          <button onclick="clearPin()" class="py-3 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 active:scale-95 text-xs font-semibold text-rose-200 transition">Clear</button>
+          <button onclick="pressKey('0')" class="key-btn py-3 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-lg font-semibold transition">0</button>
+          <button onclick="deleteKey()" class="py-3 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-base text-rose-200 transition"><i class="fa-solid fa-delete-left"></i></button>
+        </div>
+
+        <!-- Quick Demo Auto-Fill Button -->
+        <button onclick="autoDemoUnlock()" class="text-xs text-rose-300/80 hover:text-white underline underline-offset-4 transition">
+          အမြန်စမ်းကြည့်ရန် (Auto-fill Demo Passcode)
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- STAGE 2: 2D INTERACTIVE STORY & MINI-GAME JOURNEY         -->
+    <!-- ========================================================= -->
+    <section id="stageGame" class="hidden space-y-4">
+      <div class="glass-card rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="glass-pill text-[11px] px-2.5 py-1 rounded-full text-rose-200 font-semibold">
+              Chapter 1 • Memory Journey
+            </span>
+            <h2 class="text-base sm:text-lg font-bold text-white mt-1">
+              အမှတ်တရ လက်ဆောင်လေးတွေ လိုက်ကောက်ရင်း ပန်းတိုင်ဆီ သွားကြမယ်!
+            </h2>
+          </div>
+          <div class="flex items-center gap-3 bg-black/30 px-3.5 py-2 rounded-2xl border border-white/10">
+            <div class="text-xs sm:text-sm font-semibold text-amber-300">
+              <i class="fa-solid fa-heart text-rose-500 mr-1"></i>
+              <span id="collectedCount">0</span> / <span id="totalMemoriesCount">5</span> Memories
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Canvas Wrapper -->
+        <div class="relative w-full h-[300px] sm:h-[360px] rounded-2xl overflow-hidden border border-white/15 bg-[#12071f] shadow-inner">
+          <canvas id="gameCanvas"></canvas>
+
+          <!-- Floating Memory Story Popup Card inside Game -->
+          <div id="memoryPopup" class="hidden absolute inset-x-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 top-3 sm:top-4 sm:w-[420px] glass-card bg-[#1e0b30]/90 border-rose-400/50 rounded-2xl p-4 shadow-2xl transition-all duration-300 z-10">
+            <div class="flex items-start gap-3">
+              <div id="memIcon" class="w-10 h-10 rounded-xl bg-rose-500/25 border border-rose-400/40 flex items-center justify-center text-xl shrink-0">
+                💖
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="memBadge" class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Memory #1</span>
+                  <button onclick="closeMemoryPopup()" class="text-xs text-rose-200 hover:text-white px-2 py-0.5 rounded bg-white/10">
+                    ဆက်သွားမယ် <i class="fa-solid fa-arrow-right ml-1"></i>
+                  </button>
+                </div>
+                <h3 id="memTitle" class="text-sm sm:text-base font-bold text-white mt-0.5">စတင်တွေ့ဆုံခဲ့တဲ့ နေ့လေး</h3>
+                <p id="memDesc" class="text-xs sm:text-sm text-rose-100/90 mt-1 leading-relaxed">
+                  အဲ့ဒီနေ့က မင်းရဲ့ အပြုံးလေးကို စမြင်လိုက်ကတည်းက ကိုယ့်ကမ္ဘာကြီး တစ်ခုလုံး လင်းလက်သွားခဲ့တာပါ။
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hint Overlay at Start -->
+          <div id="gameControlsHint" class="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/60 backdrop-blur-md text-[11px] sm:text-xs text-rose-100 px-3.5 py-1.5 rounded-full border border-white/15 pointer-events-none whitespace-nowrap">
+            ညာဘက်ခလုတ် (သို့) Arrow Keys နှိပ်ပြီး ရှေ့ဆက်သွားပါ ➡️
+          </div>
+        </div>
+
+        <!-- Mobile & Desktop On-Screen Touch Controls -->
+        <div class="mt-4 flex items-center justify-between gap-4 select-none">
+          <div class="flex items-center gap-2.5">
+            <button id="btnLeft"
+              class="w-14 h-14 sm:w-16 sm:h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:bg-rose-500/40 border border-white/15 flex items-center justify-center text-xl text-white shadow-lg transition">
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <button id="btnRight"
+              class="w-14 h-14 sm:w-16 sm:h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:bg-rose-500/40 border border-white/15 flex items-center justify-center text-xl text-white shadow-lg transition">
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+
+          <div class="text-center hidden sm:block">
+            <p class="text-xs text-rose-200/75">Keyboard: <kbd class="px-1.5 py-0.5 bg-white/10 rounded">A / D</kbd> or <kbd class="px-1.5 py-0.5 bg-white/10 rounded">◀ / ▶</kbd> & <kbd class="px-1.5 py-0.5 bg-white/10 rounded">Space</kbd></p>
+          </div>
+
+          <button id="btnJump"
+            class="px-6 h-14 rounded-2xl bg-rose-500 hover:bg-rose-400 active:scale-95 text-white font-bold text-sm sm:text-base shadow-lg shadow-rose-500/30 flex items-center gap-2 transition">
+            <i class="fa-solid fa-arrow-up"></i>
+            <span>ခုန်မယ် (Jump)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- STAGE 3: VIRTUAL BIRTHDAY CAKE & MIC BLOWING              -->
+    <!-- ========================================================= -->
+    <section id="stageCake" class="hidden space-y-6">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
+        <span class="glass-pill text-xs px-3 py-1 rounded-full text-amber-300 font-semibold">
+          🎉 ပန်းတိုင်ရောက်ပါပြီ! • Make a Wish
+        </span>
+        <h2 id="cakeHeading" class="text-2xl sm:text-3xl font-bold text-white mt-3">
+          ပျော်ရွှင်စရာ မွေးနေ့ဖြစ်ပါစေ ချစ်လေး! 🎂
+        </h2>
+        <p id="cakeSubtext" class="text-xs sm:text-sm text-rose-200/85 mt-1.5 max-w-lg mx-auto">
+          အောက်က Mic ခလုတ်ကိုနှိပ်ပြီး ခွင့်ပြုချက်ပေးပါ။ ပြီးရင် Microphone နားကပ်ကာ မှုတ်လိုက်ပါနော် 🕯️💨
+        </p>
+
+        <!-- Illustrated Multi-Tier Interactive Birthday Cake -->
+        <div class="cake-scene mx-auto mt-8 mb-4 select-none" role="img" aria-label="Birthday cake with three candles">
+          <div id="cakeAura" class="cake-aura"></div>
+
+          <div class="cake-candles" aria-hidden="true">
+            <div class="cake-candle cake-candle-rose">
+              <div class="candle-flame" id="flame1"></div>
+              <div id="smoke1"></div>
+            </div>
+            <div class="cake-candle cake-candle-gold cake-candle-tall">
+              <div class="candle-flame" id="flame2"></div>
+              <div id="smoke2"></div>
+            </div>
+            <div class="cake-candle cake-candle-rose">
+              <div class="candle-flame" id="flame3"></div>
+              <div id="smoke3"></div>
+            </div>
+          </div>
+
+          <div class="cake-tier cake-tier-top">
+            <div class="cake-icing">
+              <i class="cake-drip"></i><i class="cake-drip"></i><i class="cake-drip"></i>
+              <i class="cake-drip"></i><i class="cake-drip"></i>
+            </div>
+            <div class="cake-berries" aria-hidden="true">
+              <span>🍓</span><span>💖</span><span>🍓</span>
+            </div>
+          </div>
+
+          <div class="cake-tier cake-tier-bottom">
+            <div class="cake-icing cake-icing-gold">
+              <i class="cake-drip"></i><i class="cake-drip"></i><i class="cake-drip"></i>
+              <i class="cake-drip"></i><i class="cake-drip"></i><i class="cake-drip"></i>
+            </div>
+            <div class="cake-sprinkles" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <span class="cake-birthday-tag">HAPPY BIRTHDAY</span>
+          </div>
+
+          <div class="cake-plate"></div>
+          <div class="cake-stand"></div>
+        </div>
+
+        <!-- Microphone Blowing Controls & Meter -->
+        <div id="blowControlsBox" class="max-w-sm mx-auto space-y-3 mt-4">
+          <div id="micMeterContainer" class="hidden bg-black/35 p-3 rounded-2xl border border-white/10">
+            <div class="flex justify-between text-xs text-rose-200 mb-1.5">
+              <span><i class="fa-solid fa-microphone text-rose-400 animate-pulse mr-1"></i> Mic လေမှုတ်အား (Blow Strength)</span>
+              <span id="micPercentText">0%</span>
+            </div>
+            <div class="w-full h-3 bg-white/10 rounded-full overflow-hidden">
+              <div id="micLevelBar" class="h-full w-0 bg-rose-500 transition-all duration-75 rounded-full"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+            <button id="enableMicBtn" onclick="startMicListening()"
+              class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white font-semibold text-sm shadow-lg btn-glow flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-microphone-lines"></i>
+              <span>Mic ဖွင့်ပြီး လေမှုတ်မယ်</span>
+            </button>
+
+            <button id="manualBlowBtn" onclick="extinguishCandles()"
+              class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-rose-100 font-semibold text-sm flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-wind"></i>
+              <span>ခလုတ်နှိပ်ပြီး မှုတ်မယ် (Tap)</span>
+            </button>
+          </div>
+          <p id="micStatusMsg" class="text-[11px] text-rose-300/80"></p>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- STAGE 4: HEARTFELT LETTER -->
+      <!-- ========================================================= -->
+      <div id="finaleRevealSection" class="hidden space-y-6 animate-fade-in">
+        <!-- Heartfelt Birthday Letter Card -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 border-rose-400/30 relative">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-rose-300 text-xl">
+              💌
+            </div>
+            <div>
+              <p class="text-xs text-amber-300 font-semibold uppercase tracking-wider">Special Birthday Letter</p>
+              <h3 id="letterRecipientTitle" class="text-lg sm:text-xl font-bold text-white">သို့... ကိုယ့်ရဲ့ အချစ်ရဆုံးလေး</h3>
+            </div>
+          </div>
+
+          <div id="birthdayLetterBody" class="text-sm sm:text-base text-rose-100/95 leading-relaxed space-y-3 whitespace-pre-line bg-black/20 p-4 sm:p-5 rounded-2xl border border-white/10">
+            ပျော်ရွှင်စရာ မွေးနေ့လေး ဖြစ်ပါစေ ချစ်လေးရေ... 🎂❤️
+
+စတင်တွေ့ဆုံခဲ့တဲ့ နေ့လေးကနေ ဒီနေ့အထိ အတူတူ ဖြတ်သန်းခဲ့ရတဲ့ အချိန်တိုင်းက ကိုယ့်ဘဝအတွက် အလှပဆုံး အမှတ်တရတွေပါပဲ။ မင်းရဲ့ အပြုံးလေးတွေ အမြဲတမ်း တောက်ပနေဖို့ ကိုယ်အမြဲ ဘေးနားကနေ ဂရုစိုက်ပေးသွားပါ့မယ်။
+
+ဒီနှစ်မွေးနေ့ကစပြီး နောင်နှစ်ပေါင်းများစွာတိုင်အောင် အတူတူ လက်တွဲပြီး ပျော်ရွှင်စရာ ခရီးလမ်းတွေ အများကြီး ဆက်လျှောက်ကြမယ်နော်။ အရမ်းချစ်တယ်! 💕
+          </div>
+        </div>
+
+        <div class="text-center">
+          <button onclick="replayJourney()"
+            class="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-xs sm:text-sm font-semibold text-rose-200 transition flex items-center gap-1.5 mx-auto">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>ခရီးစဉ် အစကနေ ပြန်ဆော့မယ်</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- CUSTOMIZATION SETTINGS MODAL (Memory Film Replay)        -->
+  <!-- ========================================================= -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-card bg-[#190a28] w-full max-w-lg rounded-3xl p-5 sm:p-6 border border-white/20 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
+          <span>ကိုယ်ပိုင် အချက်အလက်များ ပြင်ဆင်ရန်</span>
+        </h3>
+        <button onclick="closeSettings()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 mt-4 text-left text-xs sm:text-sm">
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-rose-500/10 border border-rose-400/25">
+          <span class="text-rose-200 font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-video text-rose-400"></i>
+            <span>အဖွင့် Video ပြန်လည်ကြည့်ရှုရန်</span>
+          </span>
+          <button type="button" onclick="replayIntroFromSettings()" class="px-3 py-1.5 rounded-xl bg-rose-500/30 hover:bg-rose-500/40 text-xs text-amber-200 font-semibold">
+            Video ပြန်ကြည့်မယ် ↺
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-rose-200 mb-1 font-medium">ချစ်သူနာမည် (Recipient Name)</label>
+            <input id="cfgName" type="text" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white focus:outline-none focus:border-rose-400" />
+          </div>
+          <div>
+            <label class="block text-rose-200 mb-1 font-medium">Passcode (ဂဏန်း ၄ လုံး)</label>
+            <input id="cfgPasscode" type="text" maxlength="4" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white focus:outline-none focus:border-rose-400" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-rose-200 mb-1 font-medium">ချစ်သူဖြစ်တဲ့ ရက်စွဲ (Start Date)</label>
+            <input id="cfgStartDate" type="date" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white focus:outline-none focus:border-rose-400" />
+          </div>
+          <div>
+            <label class="block text-rose-200 mb-1 font-medium">Passcode Hint စာသား</label>
+            <input id="cfgHint" type="text" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white focus:outline-none focus:border-rose-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-rose-200 mb-1 font-medium">မွေးနေ့ဆုတောင်းစာ (Birthday Letter)</label>
+          <textarea id="cfgLetter" rows="4" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white focus:outline-none focus:border-rose-400"></textarea>
+        </div>
+
+      </div>
+
+      <div class="mt-5 pt-3 border-t border-white/10 flex items-center justify-end gap-2">
+        <button onclick="resetDefaultSettings()" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-rose-200">
+          Reset Default
+        </button>
+        <button onclick="saveSettings()" class="px-5 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-semibold text-xs sm:text-sm shadow-lg">
+          သိမ်းဆည်းမည် (Save)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

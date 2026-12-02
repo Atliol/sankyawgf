@@ -1,0 +1,373 @@
+:root {
+      --rose-glow: rgba(244, 63, 94, 0.45);
+      --gold-glow: rgba(251, 191, 36, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
+      background: #160922;
+      color: #fdf2f8;
+      min-height: 100vh;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    /* Glassmorphism Utilities */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    .glass-pill {
+      background: rgba(244, 63, 94, 0.16);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+
+    /* Animated Ambient Bokeh & Stars */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bokeh {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(40px);
+      opacity: 0.35;
+      animation: floatSlow 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatSlow {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, -40px) scale(1.15); }
+    }
+
+    /* Shake animation for wrong passcode */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* Pulse glow for heart & buttons */
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px rgba(244, 63, 94, 0.45); }
+      50% { box-shadow: 0 0 36px rgba(244, 63, 94, 0.85); }
+    }
+    .btn-glow {
+      animation: pulseGlow 2.6s infinite;
+    }
+
+    .cake-scene {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      width: 288px;
+      max-width: 100%;
+      height: 292px;
+      isolation: isolate;
+    }
+
+    .cake-aura {
+      position: absolute;
+      inset: 52px 18px 18px;
+      border-radius: 50%;
+      background: rgba(251, 191, 36, 0.14);
+      filter: blur(26px);
+      transition: opacity 0.7s ease;
+      pointer-events: none;
+    }
+
+    .cake-candles {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 27px;
+      height: 58px;
+      margin-top: 30px;
+      margin-bottom: -2px;
+    }
+
+    .cake-candle {
+      position: relative;
+      width: 16px;
+      height: 48px;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 6px 6px 3px 3px;
+      box-shadow: inset 3px 0 rgba(255, 255, 255, 0.2), 0 3px 5px rgba(0, 0, 0, 0.18);
+    }
+
+    .cake-candle::before {
+      content: "";
+      position: absolute;
+      top: -7px;
+      left: 6px;
+      width: 2px;
+      height: 8px;
+      border-radius: 2px;
+      background: #593343;
+    }
+
+    .cake-candle-rose {
+      background: #fb7185;
+    }
+
+    .cake-candle-gold {
+      background: #f5bd4f;
+    }
+
+    .cake-candle-tall {
+      height: 58px;
+    }
+
+    .cake-tier {
+      position: relative;
+      z-index: 2;
+      flex: none;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .cake-tier-top {
+      width: 166px;
+      height: 66px;
+      margin-bottom: -2px;
+      border-radius: 15px 15px 10px 10px;
+      background: #fb7185;
+      box-shadow: inset 0 3px rgba(255, 255, 255, 0.18), 0 7px 0 #d94d6b, 0 12px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    .cake-tier-bottom {
+      width: 224px;
+      height: 84px;
+      margin-bottom: -1px;
+      border-radius: 17px 17px 10px 10px;
+      background: #a855f7;
+      box-shadow: inset 0 3px rgba(255, 255, 255, 0.18), 0 7px 0 #6b35a4, 0 14px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .cake-icing {
+      position: absolute;
+      z-index: 2;
+      top: 0;
+      left: 0;
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      height: 29px;
+    }
+
+    .cake-icing::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 13px;
+      border-radius: 14px 14px 5px 5px;
+      background: #fff1e8;
+    }
+
+    .cake-icing-gold::before,
+    .cake-icing-gold .cake-drip {
+      background: #ffe8a3;
+    }
+
+    .cake-drip {
+      position: relative;
+      z-index: 1;
+      top: 9px;
+      display: block;
+      width: 17px;
+      height: 14px;
+      border-radius: 0 0 10px 10px;
+      background: #fff1e8;
+    }
+
+    .cake-drip:nth-child(even) {
+      height: 19px;
+    }
+
+    .cake-berries {
+      position: absolute;
+      top: 34px;
+      left: 0;
+      display: flex;
+      justify-content: space-evenly;
+      width: 100%;
+      font-size: 13px;
+    }
+
+    .cake-sprinkles {
+      position: absolute;
+      top: 66px;
+      right: 24px;
+      left: 24px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .cake-sprinkles i {
+      width: 5px;
+      height: 10px;
+      border-radius: 5px;
+      background: #ffe8a3;
+      transform: rotate(35deg);
+    }
+
+    .cake-sprinkles i:nth-child(3n + 1) {
+      background: #ffc2d1;
+      transform: rotate(-35deg);
+    }
+
+    .cake-sprinkles i:nth-child(3n + 2) {
+      height: 7px;
+      background: #fff4d6;
+      transform: rotate(70deg);
+    }
+
+    .cake-birthday-tag {
+      position: absolute;
+      z-index: 2;
+      top: 42px;
+      left: 50%;
+      padding: 4px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      transform: translateX(-50%);
+    }
+
+    .cake-plate {
+      position: relative;
+      z-index: 3;
+      width: 266px;
+      height: 15px;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: #f1f5f9;
+      box-shadow: 0 4px 0 #cbd5e1, 0 9px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .cake-stand {
+      position: relative;
+      z-index: 2;
+      width: 76px;
+      height: 18px;
+      margin-top: -1px;
+      border-radius: 0 0 15px 15px;
+      background: #aeb8c9;
+      box-shadow: inset 0 3px rgba(255, 255, 255, 0.2);
+    }
+
+    /* Candle Flame Flicker */
+    @keyframes flicker {
+      0%, 100% { transform: translateX(-50%) scale(1) rotate(-2deg); opacity: 0.95; }
+      25% { transform: translateX(-50%) scale(1.06, 0.95) rotate(2deg); opacity: 1; }
+      50% { transform: translateX(-50%) scale(0.95, 1.08) rotate(-1deg); opacity: 0.9; }
+      75% { transform: translateX(-50%) scale(1.03, 0.97) rotate(3deg); opacity: 1; }
+    }
+
+    .candle-flame {
+      position: absolute;
+      top: -29px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 25px;
+      border: 1px solid #ffd66b;
+      border-radius: 55% 55% 42% 42%;
+      background: #ffb52e;
+      box-shadow: 0 0 12px rgba(255, 181, 46, 0.7), 0 0 24px rgba(249, 115, 22, 0.45);
+      animation: flicker 0.25s infinite alternate;
+      transform-origin: bottom center;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .candle-flame::after {
+      content: "";
+      position: absolute;
+      bottom: 3px;
+      left: 50%;
+      width: 6px;
+      height: 10px;
+      border-radius: 50% 50% 40% 40%;
+      background: #fff3bd;
+      transform: translateX(-50%);
+    }
+
+    .candle-flame.extinguished {
+      animation: none;
+      opacity: 0;
+      transform: translateX(-50%) scale(0.1);
+      box-shadow: none;
+      pointer-events: none;
+    }
+
+    /* Smoke puff after blowing candle */
+    @keyframes smokeRise {
+      0% { opacity: 0.8; transform: translate(-50%, 0) scale(0.6); }
+      100% { opacity: 0; transform: translate(-40%, -45px) scale(1.8); }
+    }
+    .smoke-puff {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(226, 232, 240, 0.65);
+      filter: blur(4px);
+      animation: smokeRise 1.4s ease-out forwards;
+    }
+
+    /* Game Canvas */
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 1rem;
+      touch-action: none;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 7, 25, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(244, 63, 94, 0.45);
+      border-radius: 9999px;
+    }
