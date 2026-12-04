@@ -486,14 +486,6 @@
       updatePinDots();
     }
 
-    function autoDemoUnlock() {
-      currentPin = "";
-      const code = config.passcode.toString().padStart(4, "0").slice(0, 4);
-      code.split("").forEach((ch, idx) => {
-        setTimeout(() => pressKey(ch), idx * 110);
-      });
-    }
-
     function verifyPasscode() {
       if (currentPin === config.passcode) {
         playSFX("collect");
